@@ -2,6 +2,12 @@
 
 Unsupervised identification of heliospheric regions from Voyager 2 magnetic field and plasma data.
 
+<p align="center">
+  <img src="reports/figures/header_voyager_heliosphere.jpg" alt="Illustration of the heliosphere with Voyager 1 and Voyager 2 beyond the heliopause" width="800">
+  <br>
+  <sub>Voyager 1 and Voyager 2 outside the heliosphere. Image: <a href="https://images.nasa.gov/details/PIA22835">PIA22835, NASA/JPL-Caltech</a>.</sub>
+</p>
+
 > Status: Phase 0 (project setup) complete. Next: Phase 1 (getting the data). See [Methodology](#methodology) for the full roadmap.
 
 ## Table of contents
