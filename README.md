@@ -45,7 +45,7 @@ _TODO: key figures (saved in `reports/figures/`) and interpretation._
 Requires Python 3.11 or newer.
 
 ```bash
-git clone https://github.com/<your-username>/voyager-heliosphere-clustering.git
+git clone https://github.com/ddiegog/voyager-heliosphere-clustering.git
 cd voyager-heliosphere-clustering
 
 # Create and activate a virtual environment
