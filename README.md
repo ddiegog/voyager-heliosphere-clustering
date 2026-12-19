@@ -4,6 +4,27 @@ Unsupervised identification of heliospheric regions from Voyager 2 magnetic fiel
 
 > Status: Phase 0 (project setup) complete. Next: Phase 1 (getting the data). See [Methodology](#methodology) for the full roadmap.
 
+## Table of contents
+
+- [Overview](#overview)
+- [Scientific background](#scientific-background)
+- [Data](#data)
+- [Methodology](#methodology)
+   - [Phase 0. Project setup](#phase-0-project-setup)
+   - [Phase 1. Getting the data](#phase-1-getting-the-data)
+   - [Phase 2. Cleaning](#phase-2-cleaning)
+   - [Phase 3. Exploratory data analysis](#phase-3-exploratory-data-analysis)
+   - [Phase 4. Features and scaling](#phase-4-features-and-scaling)
+   - [Phase 5. Clustering (the core of the project)](#phase-5-clustering-the-core-of-the-project)
+   - [Phase 6. Linear regression](#phase-6-linear-regression)
+   - [Phase 7. Logistic regression](#phase-7-logistic-regression)
+   - [Phase 8. Autoencoder (optional)](#phase-8-autoencoder-optional)
+   - [Phase 9. Wrap-up](#phase-9-wrap-up)
+- [Results](#results)
+- [How to reproduce](#how-to-reproduce)
+- [Project structure](#project-structure)
+- [References](#references)
+
 ## Overview
 
 This project uses hourly magnetic field and plasma measurements from the Voyager 2 spacecraft to identify distinct regions of the heliosphere (for example the supersonic solar wind, the heliosheath beyond the termination shock, and the interstellar medium beyond the heliopause) using clustering algorithms (K-Means, Gaussian Mixture Models, DBSCAN). Linear and logistic regression are used to study relationships between physical variables and to classify regions.
