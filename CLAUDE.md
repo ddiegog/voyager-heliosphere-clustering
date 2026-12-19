@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Status
+
+Phase 0 (project setup). `src/download.py`, `src/clean.py` and `src/features.py` are docstring-only stubs describing planned behavior; `notebooks/` is empty. There are no tests, linter or build configuration yet. Don't assume any of the pipeline exists — check the files before building on them.
+
+## Setup
+
+Python 3.11+. Dependencies are pinned in `requirements.txt` (pandas, numpy, scikit-learn, matplotlib, seaborn, requests, jupyter).
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook
+```
+
+## Planned pipeline (see README.md)
+
+Data flows one way through `src/`, with notebooks consuming the outputs:
+
+1. `download.py` — fetch Voyager 2 hourly merged magnetic field + plasma data from NASA SPDF COHOWeb into `data/raw/` (original files, untouched).
+2. `clean.py` — parse raw files, build timestamps, replace fill values (e.g. 999.9) with NaN, handle gaps/outliers, write tidy data to `data/processed/`.
+3. `features.py` — derive features (field magnitude, plasma beta, log density/temperature, rolling stats) and scaled matrices for K-Means, GMM, DBSCAN and the regression models.
+4. Notebooks in `notebooks/` (e.g. `01_eda.ipynb`) do EDA, clustering with model selection (elbow, silhouette, BIC), and regression; figures go in `reports/figures/`.
+
+The scientific goal is to recover heliospheric regions (supersonic solar wind, heliosheath past the termination shock crossed in 2007, interstellar medium past the heliopause crossed in 2018) without labels. Those crossing dates can serve as ground truth for validating clusters and as labels for the logistic-regression classifier.
+
+## Conventions
+
+- `data/raw/` and `data/processed/` contents are gitignored (only `.gitkeep` is tracked); never commit data. Reproducibility relies on the download script, not stored files.
+- Reusable code goes in the `src/` package; notebooks should import from it rather than duplicate logic.
