@@ -2,7 +2,7 @@
 
 Unsupervised identification of heliospheric regions from Voyager 2 magnetic field and plasma data.
 
-> Status: Phase 0 (project setup). Work in progress.
+> Status: Phase 0 (project setup) complete. Next: Phase 1 (getting the data). See [Methodology](#methodology) for the full roadmap.
 
 ## Overview
 
@@ -36,15 +36,76 @@ _TODO: exact dataset name, URL, time span, fill values and known data gaps._
 
 ## Methodology
 
-1. Data download (`src/download.py`)
-2. Cleaning and handling of fill values and gaps (`src/clean.py`)
-3. Exploratory data analysis (`notebooks/01_eda.ipynb`)
-4. Feature engineering and scaling (`src/features.py`)
-5. Clustering: K-Means, GMM, DBSCAN, with model selection (elbow, silhouette, BIC)
-6. Regression: linear regression between physical variables, logistic regression to classify regions
-7. Physical interpretation of the clusters
+The project is developed in phases. Each phase has a short goal and the key concepts it practices.
 
-_TODO: details as each phase is completed._
+| Phase | Topic | Status |
+|---|---|---|
+| 0 | Project setup | ✅ Done |
+| 1 | Getting the data | ⏳ Next |
+| 2 | Cleaning | ⬜ |
+| 3 | Exploratory data analysis | ⬜ |
+| 4 | Features and scaling | ⬜ |
+| 5 | Clustering | ⬜ |
+| 6 | Linear regression | ⬜ |
+| 7 | Logistic regression | ⬜ |
+| 8 | Autoencoder (optional) | ⬜ |
+| 9 | Wrap-up | ⬜ |
+
+### Phase 0. Project setup
+
+GitHub repo with `data/raw/`, `data/processed/`, `notebooks/`, `src/` and a README, plus a virtual environment and a pinned `requirements.txt`.
+
+*Concepts:* ML project structure and reproducibility (anyone can clone the repo and get the same results).
+
+### Phase 1. Getting the data
+
+Download the yearly hourly files of Voyager 2 merged magnetic field and plasma data from NASA SPDF/COHOWeb (`vy2_YYYY.asc`, 1977 onwards) with a script (`src/download.py`), not by hand. Voyager 2 is used because the Voyager 1 plasma instrument stopped working in 1980. Read the column description file (`vy2mgd.txt`) before touching anything.
+
+*Concepts:* plain-text column formats and the metadata of a scientific dataset.
+
+### Phase 2. Cleaning
+
+Replace fill values (such as 999.9) with NaN, build a timestamp from year, day of year and hour, and resample from hourly to daily data because of the many gaps. Density and temperature are log-transformed because they span several orders of magnitude.
+
+*Concepts:* missing data, time series in pandas, resampling and log transforms.
+
+### Phase 3. Exploratory data analysis
+
+Plot each variable against time and against heliocentric distance, with histograms and correlations. Mark the known crossings with vertical lines: the termination shock (August 2007) and the heliopause (November 2018). The jumps should already be visible by eye.
+
+*Concepts:* EDA, skewed distributions, outliers and data quality across mission epochs.
+
+### Phase 4. Features and scaling
+
+Choose which variables go into the models. Key decision: including heliocentric distance lets the clustering "cheat", because the regions depend on distance, so experiments are run with and without it. Then compare scalers (`StandardScaler` vs `RobustScaler`) and use PCA to visualize the data in 2D.
+
+*Concepts:* feature selection, normalization, PCA and explained variance.
+
+### Phase 5. Clustering (the core of the project)
+
+K-Means with the elbow method and silhouette score, then GMM with BIC, then DBSCAN. To validate, compare the clusters with the real regions defined by the crossing dates, using the Adjusted Rand Index and a contingency table.
+
+*Concepts:* distance-based, probabilistic and density-based clustering; evaluation without labels and with external labels.
+
+### Phase 6. Linear regression
+
+Fit how plasma density falls with distance from the Sun. On a log-log scale this is a straight line, and in the solar wind the slope should be close to −2. Compare the result with theory.
+
+*Concepts:* linear regression, power laws, residuals, R² and MAE.
+
+### Phase 7. Logistic regression
+
+Label each day as inside or outside the heliosheath based on the crossing dates and train a classifier. The train/test split must be temporal (train on the past, test on the future), never random. Then compare the result with what the unsupervised clustering found.
+
+*Concepts:* classification, data leakage in time series, precision, recall, F1 and class imbalance.
+
+### Phase 8. Autoencoder (optional)
+
+A simple autoencoder to detect rare events such as shocks or coronal mass ejections. A bridge to the next portfolio project.
+
+### Phase 9. Wrap-up
+
+Complete the README with results and publish the full Medium article.
 
 ## Results
 
