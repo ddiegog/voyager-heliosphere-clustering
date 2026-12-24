@@ -8,7 +8,7 @@ Unsupervised identification of heliospheric regions from Voyager 2 magnetic fiel
   <sub>Voyager 1 and Voyager 2 outside the heliosphere. Image: <a href="https://images.nasa.gov/details/PIA22835">PIA22835, NASA/JPL-Caltech</a>.</sub>
 </p>
 
-> Status: Phase 0 (project setup) complete. Next: Phase 1 (getting the data). See [Methodology](#methodology) for the full roadmap.
+> Status: Phases 0 (project setup) and 1 (getting the data) complete. In progress: Phase 2 (cleaning). See [Methodology](#methodology) for the full roadmap.
 
 ## Table of contents
 
@@ -68,8 +68,8 @@ The project is developed in phases. Each phase has a short goal and the key conc
 | Phase | Topic | Status |
 |---|---|---|
 | 0 | Project setup | ✅ Done |
-| 1 | Getting the data | ⏳ Next |
-| 2 | Cleaning | ⬜ |
+| 1 | Getting the data | ✅ Done |
+| 2 | Cleaning | ⏳ In progress |
 | 3 | Exploratory data analysis | ⬜ |
 | 4 | Features and scaling | ⬜ |
 | 5 | Clustering | ⬜ |
