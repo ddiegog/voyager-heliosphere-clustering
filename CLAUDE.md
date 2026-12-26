@@ -4,11 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Phases 0 (setup), 1 (getting the data) and 2 (cleaning) are done; see the progress table in README.md.
+Phases 0 (setup), 1 (getting the data), 2 (cleaning) and 3 (EDA) are done; see the progress table in README.md.
 
 - `src/download.py` fetches the raw files into `data/raw/`.
 - `src/clean.py` (`python -m src.clean [--min-hours N]`, default 6) writes `data/processed/voyager2_daily.parquet`. Its `region` column is for validation only, never a model feature.
-- `notebooks/01_raw_inspection.ipynb` holds the evidence behind the cleaning rules; `notebooks/02_cleaning_check.ipynb` checks the cleaned output.
+- `notebooks/01_raw_inspection.ipynb` holds the evidence behind the cleaning rules; `notebooks/02_cleaning_check.ipynb` checks the cleaned output; `notebooks/03_eda.ipynb` is the exploratory analysis.
+- `docs/experiments.md` defines the features of clustering Experiments A and B (designed, not run yet).
 - `src/features.py` is still a docstring-only stub.
 
 There are no tests, linter or build configuration yet.

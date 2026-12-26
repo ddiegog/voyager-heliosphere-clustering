@@ -106,6 +106,8 @@ Plot each variable against time and against heliocentric distance, with histogra
 
 Choose which variables go into the models. Key decision: including heliocentric distance lets the clustering "cheat", because the regions depend on distance, so experiments are run with and without it. Then compare scalers (`StandardScaler` vs `RobustScaler`) and use PCA to visualize the data in 2D.
 
+The feature sets of the two clustering experiments are described in [docs/experiments.md](docs/experiments.md).
+
 *Concepts:* feature selection, normalization, PCA and explained variance.
 
 ### Phase 5. Clustering (the core of the project)
@@ -167,6 +169,8 @@ voyager-heliosphere-clustering/
 ├── data/
 │   ├── raw/            # Downloaded data (not committed)
 │   └── processed/      # Cleaned data (not committed)
+├── docs/
+│   └── experiments.md  # Design of the clustering experiments
 ├── notebooks/          # EDA and experiments (01_eda.ipynb, ...)
 ├── reports/
 │   └── figures/        # Plots for the README and the article
