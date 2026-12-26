@@ -44,7 +44,7 @@ FILL_VALUES = {
 # Instrument groups: (column used to count valid hours, columns it controls).
 GROUPS = {
     "plasma": ("v_flow", ["v_flow", "theta", "phi", "n_p", "t_p"]),
-    "field": ("b_avg", ["b_avg", "b_mag_of_avg", "br", "bt", "bn"]),
+    "field": ("b_avg", ["b_avg", "b_mag_of_avg", "br", "bt", "bn", "b_fluct_rel"]),
     "particles": ("crs_17", LECP_COLS + CRS_COLS),
 }
 DEFAULT_MIN_HOURS = 6
@@ -97,6 +97,20 @@ def add_time_index(df: pd.DataFrame) -> pd.DataFrame:
     df = df.drop(columns=["year", "doy", "hour"])
     df.index = pd.DatetimeIndex(time, name="time")
     return df.sort_index()
+
+
+def add_hourly_columns(hourly: pd.DataFrame) -> pd.DataFrame:
+    """Columns that must be computed before averaging.
+
+    ``b_fluct_rel`` is the field fluctuation as a fraction of |B|, so weak-field
+    and strong-field times can be compared. It is a ratio, so the mean of hourly
+    ratios differs from the ratio of daily means. Like ``b_fluct``, it can be
+    negative where the two raw columns disagree.
+    """
+    hourly = hourly.copy()
+    b_avg = hourly["b_avg"].where(hourly["b_avg"] > 0)
+    hourly["b_fluct_rel"] = 1 - hourly["b_mag_of_avg"] / b_avg
+    return hourly
 
 
 def resample_daily(hourly: pd.DataFrame, min_hours: int = DEFAULT_MIN_HOURS) -> pd.DataFrame:
@@ -154,7 +168,7 @@ def add_derived_columns(daily: pd.DataFrame) -> pd.DataFrame:
 def clean(min_hours: int = DEFAULT_MIN_HOURS, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
     """Run steps 1-8 and return the daily dataset."""
     hourly = add_time_index(replace_fill_values(load_raw(raw_dir)))
-    daily = resample_daily(hourly, min_hours)
+    daily = resample_daily(add_hourly_columns(hourly), min_hours)
     return add_derived_columns(add_log_columns(daily))
 
 
