@@ -33,10 +33,10 @@ Data flows one way through `src/`, with notebooks consuming the outputs:
 
 1. `download.py` — fetch Voyager 2 hourly merged magnetic field + plasma data from NASA SPDF COHOWeb into `data/raw/` (original files, untouched).
 2. `clean.py` — parse raw files, build timestamps, replace fill values (e.g. 999.9) with NaN, handle gaps/outliers, write tidy data to `data/processed/`.
-3. `features.py` — derive features (field magnitude, plasma beta, log density/temperature, rolling stats) and scaled matrices for K-Means, GMM, DBSCAN and the regression models.
-4. Notebooks in `notebooks/` (e.g. `01_eda.ipynb`) do EDA, clustering with model selection (elbow, silhouette, BIC), and regression; figures go in `reports/figures/`.
+3. `features.py` — derive features (field magnitude, plasma beta, log density/temperature, rolling stats) and scaled matrices for K-Means, GMM and DBSCAN.
+4. Notebooks in `notebooks/` (e.g. `01_eda.ipynb`) do EDA and clustering with model selection (elbow, silhouette, BIC); figures go in `reports/figures/`.
 
-The scientific goal is to recover heliospheric regions (supersonic solar wind, heliosheath past the termination shock crossed in 2007, interstellar medium past the heliopause crossed in 2018) without labels. Those crossing dates can serve as ground truth for validating clusters and as labels for the logistic-regression classifier.
+The scientific goal is to recover heliospheric regions (supersonic solar wind, heliosheath past the termination shock crossed in 2007, interstellar medium past the heliopause crossed in 2018) without labels. Those crossing dates can serve as ground truth for validating clusters. Supervised classification and regression are out of scope (see README).
 
 ## Conventions
 
