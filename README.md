@@ -8,7 +8,7 @@ Unsupervised identification of heliospheric regions from Voyager 2 magnetic fiel
   <sub>Voyager 1 and Voyager 2 outside the heliosphere. Image: <a href="https://images.nasa.gov/details/PIA22835">PIA22835, NASA/JPL-Caltech</a>.</sub>
 </p>
 
-> Status: Phases 0 (project setup), 1 (getting the data), 2 (cleaning), 3 (exploratory data analysis), 4 (features and scaling) and 5 (clustering) complete. See [Methodology](#methodology) for the full roadmap.
+> Status: Phases 0 (project setup), 1 (getting the data), 2 (cleaning), 3 (exploratory data analysis), 4 (features and scaling), 5 (clustering), 5b (scaling check) and 5c (final map) complete. See [Methodology](#methodology) for the full roadmap.
 
 ## Table of contents
 
@@ -74,6 +74,7 @@ The project is developed in phases. Each phase has a short goal and the key conc
 | 4 | Features and scaling | ✅ Done |
 | 5 | Clustering | ✅ Done |
 | 5b | Phase 5b – Scaling check | ✅ Done |
+| 5c | Phase 5c – Final map & results | ✅ Done |
 | 6 | Linear regression | ⬜ |
 | 7 | Logistic regression | ⬜ |
 | 8 | Autoencoder (optional) | ⬜ |
@@ -141,7 +142,45 @@ Complete the README with results and publish the full Medium article.
 
 ## Results
 
-_TODO: key figures (saved in `reports/figures/`) and interpretation._
+### 1. Clustering: can ML find the edges of the heliosphere without labels?
+
+**Yes, mostly: the final models find all three regions, but we needed the crossing dates to decide how to set them up.**
+
+The map combines two K-Means models ([notebooks/05c_final_map.ipynb](notebooks/05c_final_map.ipynb)): one with plasma measurements, for the termination shock, and one with magnetic field and particles, which also reaches interstellar space.
+
+![What the algorithm found, without labels](reports/figures/results_unsupervised_map.png)
+
+- **Solar wind:** fast (about 440 km/s), with few fast particles.
+- **Heliosheath:** slow (about 150 km/s), with flow turned sideways and many more particles.
+- **Interstellar space:** a much stronger magnetic field (about 0.6 nT against 0.1 nT).
+
+![Checking against NASA's crossing dates](reports/figures/results_validation_map.png)
+
+- **97.6% of labelled days are correct**, with an Adjusted Rand Index (ARI) of 0.925 (1 is perfect).
+- **Share of each region found:** solar wind 97.1%, heliosheath 98.3%, interstellar 100%.
+- **Main error:** 189 solar wind days from 2003-2007, before the termination shock, are called heliosheath. These days have no plasma data, and particles were already rising.
+- **Other errors:** 49 heliosheath days are called interstellar (37 of them just before the heliopause), and 27 early solar wind days too.
+- **Not covered:** a third of the calendar has no label (data gaps, planet flybys, the inner heliosphere without plasma data, and everything after March 2022).
+
+![How the results improved](reports/figures/results_experiment_journey.png)
+
+- **The right features matter:** speed and temperature alone separate the two sides of the termination shock.
+- **Feature scaling changed the result significantly:** in the three-region experiment, ARI went from 0.20 to 0.69 by changing only the scaler. That 0.69 solution has only two groups, and the final model uses a different setup.
+- **Defining the population matters:** removing the inner heliosphere (below 15 AU) made interstellar space separable.
+- **Choosing a model without labels:** internal scores work when they show a clear peak (plasma experiment) and warn us when they are flat (three-region experiment). DBSCAN chosen by silhouette score is unreliable.
+- **Limitations:** the features, the scaler and the 15 AU threshold were chosen with the crossing dates in view, so these scores are optimistic.
+
+![The clusters and the true regions in two dimensions](reports/figures/results_feature_space.png)
+
+*Each dot is one day. Left: groups found by the algorithm. Right: true regions.*
+
+### 2. Linear regression
+
+_Coming soon (Phase 6)._
+
+### 3. Logistic regression
+
+_Coming soon (Phase 7)._
 
 ## How to reproduce
 
@@ -182,7 +221,8 @@ voyager-heliosphere-clustering/
 │   ├── clean.py        # Data cleaning
 │   ├── features.py     # Feature engineering
 │   ├── clustering.py   # Clustering models and evaluation
-│   └── plotting.py     # Cluster colours for plots
+│   ├── plotting.py     # Cluster and region colours for plots
+│   └── final_map.py    # Final three-region map
 ├── requirements.txt
 └── README.md
 ```
