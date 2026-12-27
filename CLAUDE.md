@@ -10,7 +10,7 @@ Phases 0 (setup), 1 (getting the data), 2 (cleaning), 3 (EDA) and 4 (feature pre
 - `src/clean.py` (`python -m src.clean [--min-hours N]`, default 6) writes `data/processed/voyager2_daily.parquet`. Its `region` column is for validation only, never a model feature.
 - `notebooks/01_raw_inspection.ipynb` holds the evidence behind the cleaning rules; `notebooks/02_cleaning_check.ipynb` checks the cleaned output; `notebooks/03_eda.ipynb` is the exploratory analysis.
 - `docs/experiments.md` defines the features of clustering Experiments A and B (designed, not run yet).
-- `src/features.py` defines the experiment variants (`VARIANTS`) and `build_matrix(variant, scaler="robust", exclude_planets=True)`; `notebooks/04_features.ipynb` checks them and recommends `scaler="standard"`. No clustering yet.
+- `src/features.py` defines the experiment variants (`VARIANTS`) and `build_matrix(variant, scaler="standard", exclude_planets=True)`; `notebooks/04_features.ipynb` checks them and explains the scaler choice. `python -m src.features` prints the size of each variant. No clustering yet.
 
 There are no tests, linter or build configuration yet.
 

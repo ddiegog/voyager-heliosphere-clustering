@@ -3,7 +3,9 @@
 The variants and the reasons for each feature are described in
 ``docs/experiments.md``; the evidence is in ``notebooks/03_eda.ipynb``.
 
-Usage::
+Usage (from the project root)::
+
+    python -m src.features              # print the size of every variant
 
     from src.features import build_matrix
     X, X_scaled, pipeline, regions = build_matrix("A_full")
@@ -70,7 +72,7 @@ class FeatureMatrix(NamedTuple):
 
 def build_matrix(
     variant: str,
-    scaler: str = "robust",
+    scaler: str = "standard",
     exclude_planets: bool = True,
     path: Path = OUTPUT_PATH,
 ) -> FeatureMatrix:
@@ -97,3 +99,19 @@ def build_matrix(
     pipeline = Pipeline([("scale", SCALERS[scaler]())])
     X_scaled = pipeline.fit_transform(X)
     return FeatureMatrix(X, X_scaled, pipeline, daily["region"].copy())
+
+
+def main() -> None:
+    """Print how many days each variant keeps, in total and per region."""
+    rows = {}
+    for name in VARIANTS:
+        matrix = build_matrix(name)
+        rows[name] = {"features": matrix.X.shape[1], "days": len(matrix.X),
+                      **matrix.regions.value_counts().to_dict()}
+    table = pd.DataFrame(rows).T.fillna(0).astype(int)
+    print("Scaler: standard | planet encounter days excluded\n")
+    print(table.to_string())
+
+
+if __name__ == "__main__":
+    main()
