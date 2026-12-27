@@ -73,6 +73,7 @@ The project is developed in phases. Each phase has a short goal and the key conc
 | 3 | Exploratory data analysis | ✅ Done |
 | 4 | Features and scaling | ✅ Done |
 | 5 | Clustering | ✅ Done |
+| 5b | Phase 5b – Scaling check | ✅ Done |
 | 6 | Linear regression | ⬜ |
 | 7 | Logistic regression | ⬜ |
 | 8 | Autoencoder (optional) | ⬜ |
@@ -180,7 +181,8 @@ voyager-heliosphere-clustering/
 │   ├── download.py     # Data download
 │   ├── clean.py        # Data cleaning
 │   ├── features.py     # Feature engineering
-│   └── clustering.py   # Clustering models and evaluation
+│   ├── clustering.py   # Clustering models and evaluation
+│   └── plotting.py     # Cluster colours for plots
 ├── requirements.txt
 └── README.md
 ```

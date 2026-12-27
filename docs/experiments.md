@@ -30,6 +30,13 @@ Decided from the Phase 4 results. The feature tables below describe the full set
 
 `A_full` and `A_minimal` are kept as references.
 
+## Phase 5b: scaling and population
+
+[`notebooks/05b_scaling.ipynb`](../notebooks/05b_scaling.ipynb) compared scalings, a feature change and a distance cut. Its recommendation was made **with the region labels**, so its scores are optimistic:
+
+- **Experiment B:** `B_core_dir` (`bt` and `bn` divided by |B|), `RobustScaler`, days at 15 AU or more, K-Means or GMM.
+- **Experiment A:** `StandardScaler` did best.
+
 ## Experiment A: features
 
 | Feature | Meaning | Why it is included |

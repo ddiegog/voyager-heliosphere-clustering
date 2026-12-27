@@ -27,6 +27,11 @@ from sklearn.neighbors import NearestNeighbors
 
 RANDOM_STATE = 42
 NOISE = -1
+# DBSCAN radii, as multiples of the k-distance elbow.
+EPS_FACTORS = (0.3, 0.4, 0.5, 0.6, 0.75, 1.0, 1.25, 1.5)
+# How each algorithm is chosen without labels: (metric, "max" or "min").
+SELECTION_RULE = {"K-Means": ("silhouette", "max"), "GMM": ("BIC", "min"),
+                  "DBSCAN": ("silhouette", "max")}
 
 
 class Evaluation(NamedTuple):
@@ -125,3 +130,62 @@ def evaluate(labels, X_scaled, regions) -> Evaluation:
     contingency = pd.crosstab(pd.Series(labels, name="cluster"), regions)
     order = [r for r in ("solar_wind", "heliosheath", "interstellar") if r in contingency]
     return Evaluation(metrics, contingency[order].rename(index={NOISE: "noise"}))
+
+
+class Protocol(NamedTuple):
+    grid: pd.DataFrame                          # one row per configuration
+    labels: dict[tuple[str, str], np.ndarray]   # keyed by (algorithm, config)
+
+
+def run_protocol(X_scaled, regions, k_values=(2, 3, 4),
+                 covariance_types=("full", "diag", "spherical"), gmm_k: int = 3,
+                 gmm_n_init: int = 10, eps_factors=EPS_FACTORS) -> Protocol:
+    """Fit the whole grid of K-Means, GMM and DBSCAN configurations on one matrix."""
+    labels, rows = {}, []
+
+    def add(algorithm, config, y, **extra):
+        labels[algorithm, config] = y
+        rows.append({"algorithm": algorithm, "config": config,
+                     **evaluate(y, X_scaled, regions).metrics, **extra})
+
+    for k in k_values:
+        add("K-Means", f"k={k}", fit_kmeans(X_scaled, k)[0])
+    for cov in covariance_types:
+        y, model = fit_gmm(X_scaled, gmm_k, cov, n_init=gmm_n_init)
+        add("GMM", f"{cov}, k={gmm_k}", y, BIC=model.bic(X_scaled))
+    min_samples = 2 * np.shape(X_scaled)[1]
+    distances = k_distances(X_scaled, min_samples)
+    elbow = distances[knee_index(distances)]
+    for factor in eps_factors:
+        add("DBSCAN", f"{factor}x elbow (eps={factor * elbow:.2f})",
+            fit_dbscan(X_scaled, factor * elbow, min_samples)[0])
+    return Protocol(pd.DataFrame(rows), labels)
+
+
+def select_internal(grid: pd.DataFrame) -> dict[str, pd.Series]:
+    """The row chosen for each algorithm by its internal metric (no labels)."""
+    chosen = {}
+    for algorithm, (metric, direction) in SELECTION_RULE.items():
+        group = grid[grid.algorithm == algorithm]
+        chosen[algorithm] = group.loc[getattr(group[metric], f"idx{direction}")()]
+    return chosen
+
+
+def best_cluster_for(labels, regions, region: str) -> dict[str, float]:
+    """The cluster that matches one region best (highest F1). Validation only.
+
+    ``recall`` is the share of the region's days inside that cluster and
+    ``precision`` the share of the cluster that belongs to the region.
+    """
+    labels, truth = np.asarray(labels), np.asarray(regions) == region
+    best = {"recall": 0.0, "precision": 0.0, "f1": 0.0}
+    for cluster in np.unique(labels[labels != NOISE]):
+        inside = labels == cluster
+        hits = np.sum(inside & truth)
+        if not hits:
+            continue
+        recall, precision = hits / truth.sum(), hits / inside.sum()
+        f1 = 2 * recall * precision / (recall + precision)
+        if f1 > best["f1"]:
+            best = {"recall": recall, "precision": precision, "f1": f1}
+    return best
