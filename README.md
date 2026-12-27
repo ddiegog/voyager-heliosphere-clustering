@@ -29,6 +29,7 @@ Unsupervised identification of heliospheric regions from Voyager 2 magnetic fiel
 - [Results](#results)
 - [How to reproduce](#how-to-reproduce)
 - [Project structure](#project-structure)
+- [Author](#author)
 - [References](#references)
 
 ## Overview
@@ -47,7 +48,7 @@ Moving outward from the Sun, Voyager 2 passed through three physically distinct 
 2. **Heliosheath** (about 84 to 119 AU). At the **termination shock**, the solar wind suddenly drops below the speed of sound as it starts to feel the pressure of the interstellar medium. Voyager 2 crossed the shock several times between 30 August and 1 September 2007, at 83.7 AU (Richardson et al., 2008). Beyond the shock the plasma is slower (the bulk speed dropped from about 400 to about 300 km/s), denser and hotter, and the magnetic field is compressed and more turbulent. The plasma was 5 to 10 times cooler than predicted, because much of the energy went into "pickup ions" that Voyager's plasma instrument does not measure.
 3. **Very local interstellar medium (VLISM)** (beyond about 119 AU). Voyager 2 crossed the **heliopause**, the boundary between solar and interstellar plasma, on 5 November 2018 at 119 AU (Richardson et al., 2019). Before it, a boundary layer about 1.5 AU wide was seen, where the plasma slowed, heated up and was twice as dense as typical heliosheath plasma. Beyond the heliopause the plasma is about 20 times denser than in the heliosphere (Gurnett & Kurth, 2019) and much colder. The solar wind outflow essentially stops there, and the magnetic field is stronger and smoother (Burlaga et al., 2019).
 
-**Why clustering should work.** Each region has its own combination of bulk speed, density, temperature and magnetic field strength and variability. Hourly measurements from each region should therefore form separate groups in feature space. Because the crossing dates are known, they give an independent ground truth. We can check whether unsupervised methods (K-Means, GMM, DBSCAN) find the physical boundaries without ever being told where they are. We can also use those dates as labels for a logistic-regression classifier.
+**Why clustering should work.** Each region has its own combination of bulk speed, density, temperature and magnetic field strength and variability. Hourly measurements from each region should therefore form separate groups in feature space. Because the crossing dates are known, they give an independent ground truth. This makes it possible to check whether unsupervised methods (K-Means, GMM, DBSCAN) find the physical boundaries without ever being told where they are. Those dates can also serve as labels for a logistic-regression classifier.
 
 **Caveats.** The boundaries are not perfectly sharp. The heliosheath, for example, has internal structure, and the solar cycle changes the solar wind over time. Heliocentric distance alone would trivially separate the regions, so it should be left out of the clustering features (or used only for validation) to keep the problem honest.
 
@@ -144,7 +145,7 @@ Complete the README with results and publish the full Medium article.
 
 ### 1. Clustering: can ML find the edges of the heliosphere without labels?
 
-**Yes, mostly: the final models find all three regions, but we needed the crossing dates to decide how to set them up.**
+**Yes, mostly: the final models find all three regions, but I needed the crossing dates to decide how to set them up.**
 
 The map combines two K-Means models ([notebooks/05c_final_map.ipynb](notebooks/05c_final_map.ipynb)): one with plasma measurements, for the termination shock, and one with magnetic field and particles, which also reaches interstellar space.
 
@@ -167,7 +168,7 @@ The map combines two K-Means models ([notebooks/05c_final_map.ipynb](notebooks/0
 - **The right features matter:** speed and temperature alone separate the two sides of the termination shock.
 - **Feature scaling changed the result significantly:** in the three-region experiment, ARI went from 0.20 to 0.69 by changing only the scaler. That 0.69 solution has only two groups, and the final model uses a different setup.
 - **Defining the population matters:** removing the inner heliosphere (below 15 AU) made interstellar space separable.
-- **Choosing a model without labels:** internal scores work when they show a clear peak (plasma experiment) and warn us when they are flat (three-region experiment). DBSCAN chosen by silhouette score is unreliable.
+- **Choosing a model without labels:** internal scores work when they show a clear peak (plasma experiment) and give a warning when they are flat (three-region experiment). DBSCAN chosen by silhouette score is unreliable.
 - **Limitations:** the features, the scaler and the 15 AU threshold were chosen with the crossing dates in view, so these scores are optimistic.
 
 ![The clusters and the true regions in two dimensions](reports/figures/results_feature_space.png)
@@ -226,6 +227,10 @@ voyager-heliosphere-clustering/
 ├── requirements.txt
 └── README.md
 ```
+
+## Author
+
+**Author:** Diego Guerra. I designed the project, made the analysis decisions, supervised every step and wrote the conclusions. Claude (Anthropic) was used as an AI coding assistant to help write and review code and notebooks.
 
 ## References
 
