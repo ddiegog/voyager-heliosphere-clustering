@@ -1,4 +1,4 @@
-"""Cluster colours shared by the clustering plots."""
+"""Cluster and region colours shared by the clustering plots."""
 
 from __future__ import annotations
 
@@ -10,6 +10,11 @@ from src.clustering import NOISE
 CLUSTER_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600",
                   "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 OTHER_COLOR, NOISE_COLOR = "#4d4d4d", "#c4c4c4"
+# The three regions of the heliosphere, and days without a label.
+REGION_COLORS = {"solar_wind": "#257de0", "heliosheath": "#f47230",
+                 "interstellar": "#00b894", "no data": "#c4c4c4"}
+REGION_NAMES = {"solar_wind": "Solar wind", "heliosheath": "Heliosheath",
+                "interstellar": "Interstellar space", "no data": "No label"}
 
 
 def colors_of(labels) -> list[str]:

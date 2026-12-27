@@ -167,6 +167,8 @@ def select_internal(grid: pd.DataFrame) -> dict[str, pd.Series]:
     chosen = {}
     for algorithm, (metric, direction) in SELECTION_RULE.items():
         group = grid[grid.algorithm == algorithm]
+        if group.empty:   # the algorithm was left out of this run
+            continue
         chosen[algorithm] = group.loc[getattr(group[metric], f"idx{direction}")()]
     return chosen
 
