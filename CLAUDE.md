@@ -4,13 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Phases 0 (setup), 1 (getting the data), 2 (cleaning), 3 (EDA) and 4 (feature preparation) are done; see the progress table in README.md.
+Phases 0 (setup), 1 (getting the data), 2 (cleaning), 3 (EDA), 4 (feature preparation) and 5 (clustering) are done; see the progress table in README.md.
 
 - `src/download.py` fetches the raw files into `data/raw/`.
 - `src/clean.py` (`python -m src.clean [--min-hours N]`, default 6) writes `data/processed/voyager2_daily.parquet`. Its `region` column is for validation only, never a model feature.
 - `notebooks/01_raw_inspection.ipynb` holds the evidence behind the cleaning rules; `notebooks/02_cleaning_check.ipynb` checks the cleaned output; `notebooks/03_eda.ipynb` is the exploratory analysis.
-- `docs/experiments.md` defines the features of clustering Experiments A and B (designed, not run yet).
-- `src/features.py` defines the experiment variants (`VARIANTS`) and `build_matrix(variant, scaler="standard", exclude_planets=True)`; `notebooks/04_features.ipynb` checks them and explains the scaler choice. `python -m src.features` prints the size of each variant. No clustering yet.
+- `docs/experiments.md` defines the features of clustering Experiments A and B.
+- `src/features.py` defines the experiment variants (`VARIANTS`) and `build_matrix(variant, scaler="standard", exclude_planets=True)`; `notebooks/04_features.ipynb` checks them and explains the scaler choice. `python -m src.features` prints the size of each variant.
+- `src/clustering.py` fits K-Means, GMM and DBSCAN and evaluates them; `notebooks/05_clustering.ipynb` compares them on `A_core` and `B_core` with `scaler="robust"` (the `build_matrix` default is still `"standard"`).
 
 There are no tests, linter or build configuration yet.
 

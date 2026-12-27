@@ -2,7 +2,7 @@
 
 Two experiments test whether clustering can recover the heliosphere's regions without being told where they are.
 
-**Status: designed, not run yet.** The variants are defined in [`src/features.py`](../src/features.py) and checked in [`notebooks/04_features.ipynb`](../notebooks/04_features.ipynb). The evidence behind the choices is in [`notebooks/03_eda.ipynb`](../notebooks/03_eda.ipynb).
+**Status: run in [`notebooks/05_clustering.ipynb`](../notebooks/05_clustering.ipynb).** The variants are defined in [`src/features.py`](../src/features.py) and checked in [`notebooks/04_features.ipynb`](../notebooks/04_features.ipynb). The evidence behind the choices is in [`notebooks/03_eda.ipynb`](../notebooks/03_eda.ipynb).
 
 ## At a glance
 
@@ -18,6 +18,17 @@ Two experiments test whether clustering can recover the heliosphere's regions wi
 | &nbsp;&nbsp;Interstellar | 0 | 712 |
 
 One row is one day. These counts include planet encounter days; `build_matrix` excludes them by default, giving 9,087 days for A and 11,708 for B. Experiment A has no interstellar days, so it is a two-region problem.
+
+## Variants used for clustering
+
+Decided from the Phase 4 results. The feature tables below describe the full sets.
+
+| Variant | Features |
+|---|---|
+| `A_core` | `A_full` without `log10_n_p` and `b_fluct_rel` (8 features) |
+| `B_core` | `B_full` without `b_fluct_rel` (6 features, same as `B_no_fluct`) |
+
+`A_full` and `A_minimal` are kept as references.
 
 ## Experiment A: features
 
@@ -60,7 +71,7 @@ One row is one day. These counts include planet encounter days; `build_matrix` e
 ## Plan
 
 - **Algorithms:** K-Means, Gaussian Mixture Models and DBSCAN.
-- **Scaling:** compare `StandardScaler` with `RobustScaler` (the PCA check favours `StandardScaler`). Extreme days are often a region that differs from the others, so they are not removed.
+- **Scaling:** clustering uses `RobustScaler` features; PCA is only for plotting. The Phase 4 PCA check favoured `StandardScaler`, which has not been compared in the clustering. Extreme days are often a region that differs from the others, so they are not removed.
 - **Ablations:** repeat A without `log10_n_p`, `log10_crs_17` or `b_fluct_rel`, and with only `v_flow` and `log10_t_p`; repeat B without `log10_crs_17` or `b_fluct_rel`.
 - **Validation:** compare clusters with the regions defined by the crossing dates (termination shock 2007-08-30, heliopause 2018-11-05) using the Adjusted Rand Index and a contingency table.
 

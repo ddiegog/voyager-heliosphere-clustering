@@ -41,8 +41,8 @@ _B_FULL = [
 ]
 
 
-def _without(features: list[str], name: str) -> list[str]:
-    return [f for f in features if f != name]
+def _without(features: list[str], *names: str) -> list[str]:
+    return [f for f in features if f not in names]
 
 
 # Date ranges are inclusive. A ends with the plasma data, B with the particles.
@@ -50,11 +50,13 @@ _PERIOD_A = {"start": "1977-01-01", "end": "2018-11-04"}
 _PERIOD_B = {"start": "1977-01-01", "end": "2022-03-31"}
 
 VARIANTS: dict[str, dict] = {
+    "A_core": {**_PERIOD_A, "features": _without(_A_FULL, "log10_n_p", "b_fluct_rel")},
     "A_full": {**_PERIOD_A, "features": _A_FULL},
     "A_no_density": {**_PERIOD_A, "features": _without(_A_FULL, "log10_n_p")},
     "A_no_crs17": {**_PERIOD_A, "features": _without(_A_FULL, "log10_crs_17")},
     "A_no_fluct": {**_PERIOD_A, "features": _without(_A_FULL, "b_fluct_rel")},
     "A_minimal": {**_PERIOD_A, "features": ["v_flow", "log10_t_p"]},
+    "B_core": {**_PERIOD_B, "features": _without(_B_FULL, "b_fluct_rel")},  # = B_no_fluct
     "B_full": {**_PERIOD_B, "features": _B_FULL},
     "B_no_crs17": {**_PERIOD_B, "features": _without(_B_FULL, "log10_crs_17")},
     "B_no_fluct": {**_PERIOD_B, "features": _without(_B_FULL, "b_fluct_rel")},

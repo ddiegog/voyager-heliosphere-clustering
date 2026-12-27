@@ -8,7 +8,7 @@ Unsupervised identification of heliospheric regions from Voyager 2 magnetic fiel
   <sub>Voyager 1 and Voyager 2 outside the heliosphere. Image: <a href="https://images.nasa.gov/details/PIA22835">PIA22835, NASA/JPL-Caltech</a>.</sub>
 </p>
 
-> Status: Phases 0 (project setup), 1 (getting the data), 2 (cleaning), 3 (exploratory data analysis) and 4 (features and scaling) complete. See [Methodology](#methodology) for the full roadmap.
+> Status: Phases 0 (project setup), 1 (getting the data), 2 (cleaning), 3 (exploratory data analysis), 4 (features and scaling) and 5 (clustering) complete. See [Methodology](#methodology) for the full roadmap.
 
 ## Table of contents
 
@@ -72,7 +72,7 @@ The project is developed in phases. Each phase has a short goal and the key conc
 | 2 | Cleaning | ✅ Done |
 | 3 | Exploratory data analysis | ✅ Done |
 | 4 | Features and scaling | ✅ Done |
-| 5 | Clustering | ⬜ |
+| 5 | Clustering | ✅ Done |
 | 6 | Linear regression | ⬜ |
 | 7 | Logistic regression | ⬜ |
 | 8 | Autoencoder (optional) | ⬜ |
@@ -113,6 +113,8 @@ The feature sets of the two clustering experiments are described in [docs/experi
 ### Phase 5. Clustering (the core of the project)
 
 K-Means with the elbow method and silhouette score, then GMM with BIC, then DBSCAN. To validate, compare the clusters with the real regions defined by the crossing dates, using the Adjusted Rand Index and a contingency table.
+
+The models are in `src/clustering.py`, and the comparison and its conclusions in [notebooks/05_clustering.ipynb](notebooks/05_clustering.ipynb).
 
 *Concepts:* distance-based, probabilistic and density-based clustering; evaluation without labels and with external labels.
 
@@ -177,7 +179,8 @@ voyager-heliosphere-clustering/
 ├── src/
 │   ├── download.py     # Data download
 │   ├── clean.py        # Data cleaning
-│   └── features.py     # Feature engineering
+│   ├── features.py     # Feature engineering
+│   └── clustering.py   # Clustering models and evaluation
 ├── requirements.txt
 └── README.md
 ```
