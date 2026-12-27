@@ -1,9 +1,99 @@
-"""Feature engineering for clustering and regression.
+"""Build the feature matrices of the clustering experiments.
 
-This module will derive physically meaningful features from the clean
-data (e.g. magnetic field magnitude, plasma beta, log-scaled density and
-temperature, rolling statistics) and prepare scaled feature matrices for
-K-Means, GMM, DBSCAN and the regression models.
+The variants and the reasons for each feature are described in
+``docs/experiments.md``; the evidence is in ``notebooks/03_eda.ipynb``.
 
-To be written in a later phase.
+Usage::
+
+    from src.features import build_matrix
+    X, X_scaled, pipeline, regions = build_matrix("A_full")
+
+``regions`` is for validation and plot colours only. It is never a feature.
 """
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import NamedTuple
+
+import numpy as np
+import pandas as pd
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import RobustScaler, StandardScaler
+
+from src.clean import OUTPUT_PATH
+
+# Angles (theta = flow elevation, phi = flow azimuth, in degrees) are used as
+# they are, NOT as sin/cos. They are signed angles around 0, and their real
+# range (hourly: theta -66 to 48, phi -85 to 81) is far from the +-180 wrap,
+# so nearby directions always have nearby numbers. Passing through 0 is not a
+# wrap. See the angle check in notebooks/04_features.ipynb.
+
+_A_FULL = [
+    "v_flow", "theta", "phi", "log10_t_p", "log10_n_p", "log10_b_avg",
+    "b_fluct_rel", "log10_lecp_2", "log10_crs_1", "log10_crs_17",
+]
+_B_FULL = [
+    "log10_b_avg", "b_fluct_rel", "bt", "bn",
+    "log10_lecp_2", "log10_crs_1", "log10_crs_17",
+]
+
+
+def _without(features: list[str], name: str) -> list[str]:
+    return [f for f in features if f != name]
+
+
+# Date ranges are inclusive. A ends with the plasma data, B with the particles.
+_PERIOD_A = {"start": "1977-01-01", "end": "2018-11-04"}
+_PERIOD_B = {"start": "1977-01-01", "end": "2022-03-31"}
+
+VARIANTS: dict[str, dict] = {
+    "A_full": {**_PERIOD_A, "features": _A_FULL},
+    "A_no_density": {**_PERIOD_A, "features": _without(_A_FULL, "log10_n_p")},
+    "A_no_crs17": {**_PERIOD_A, "features": _without(_A_FULL, "log10_crs_17")},
+    "A_no_fluct": {**_PERIOD_A, "features": _without(_A_FULL, "b_fluct_rel")},
+    "A_minimal": {**_PERIOD_A, "features": ["v_flow", "log10_t_p"]},
+    "B_full": {**_PERIOD_B, "features": _B_FULL},
+    "B_no_crs17": {**_PERIOD_B, "features": _without(_B_FULL, "log10_crs_17")},
+    "B_no_fluct": {**_PERIOD_B, "features": _without(_B_FULL, "b_fluct_rel")},
+}
+
+SCALERS = {"robust": RobustScaler, "standard": StandardScaler}
+
+
+class FeatureMatrix(NamedTuple):
+    X: pd.DataFrame          # unscaled features, one row per day
+    X_scaled: np.ndarray     # same rows and columns, scaled
+    pipeline: Pipeline       # fitted; use it to transform or inverse-transform
+    regions: pd.Series       # for validation only, aligned with X
+
+
+def build_matrix(
+    variant: str,
+    scaler: str = "robust",
+    exclude_planets: bool = True,
+    path: Path = OUTPUT_PATH,
+) -> FeatureMatrix:
+    """Return the feature matrix of one experiment variant.
+
+    Only days with every feature present are kept (complete cases). The scaler
+    is fitted on all of those days, which suits unsupervised exploration. A
+    supervised model must instead fit it on the training period only.
+    """
+    if variant not in VARIANTS:
+        raise ValueError(f"Unknown variant {variant!r}. Choose from {list(VARIANTS)}.")
+    if scaler not in SCALERS:
+        raise ValueError(f"Unknown scaler {scaler!r}. Choose from {list(SCALERS)}.")
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found. Run `python -m src.clean` first.")
+
+    config = VARIANTS[variant]
+    daily = pd.read_parquet(path).loc[config["start"]:config["end"]]
+    if exclude_planets:
+        daily = daily[~daily["planet_encounter"]]
+    daily = daily.dropna(subset=config["features"])
+
+    X = daily[config["features"]].copy()
+    pipeline = Pipeline([("scale", SCALERS[scaler]())])
+    X_scaled = pipeline.fit_transform(X)
+    return FeatureMatrix(X, X_scaled, pipeline, daily["region"].copy())
