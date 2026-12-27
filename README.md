@@ -33,7 +33,7 @@ Unsupervised identification of heliospheric regions from Voyager 2 magnetic fiel
 
 This project uses hourly magnetic field and plasma measurements from the Voyager 2 spacecraft to identify distinct regions of the heliosphere (for example the supersonic solar wind, the heliosheath beyond the termination shock, and the interstellar medium beyond the heliopause) using clustering algorithms (K-Means, Gaussian Mixture Models, DBSCAN).
 
-_TODO: one-paragraph summary of the main findings._
+I found that K-Means can locate the edges of the heliosphere without being given the crossing dates. The final map labels 97.6% of its labelled days correctly (ARI 0.925). The result depends heavily on choices about features, scaling and which days to include, and I made those choices with the crossing dates in view, so the scores are optimistic. See [Results](#results).
 
 ## Scientific background
 
@@ -51,13 +51,37 @@ Moving outward from the Sun, Voyager 2 passed through three physically distinct 
 
 ## Data
 
-- **Source:** NASA Space Physics Data Facility (SPDF), COHOWeb, Voyager 2 hourly merged magnetic field and plasma data.
-- **Resolution:** 1 hour.
-- **Variables (planned):** heliocentric distance, magnetic field magnitude and components, plasma speed, proton density, proton temperature.
+- **Source:** NASA Space Physics Data Facility (SPDF), COHOWeb, Voyager 2 hourly merged magnetic field, plasma and particle data.
+- **Files:** `vy2_1977.asc` to `vy2_2024.asc`, with the column description in `vy2mgd.txt`, from <https://spdf.gsfc.nasa.gov/pub/data/voyager/voyager2/merged> (about 130 MB).
+- **Resolution:** 1 hour in the raw files, resampled to 1 day. A day needs at least 6 valid hours for an instrument group, otherwise it is left empty.
+- **Variables used:**
+  - Plasma: bulk speed, flow angles, proton density and proton temperature.
+  - Magnetic field: magnitude, tangential and normal components, and relative fluctuation.
+  - Particles: proton fluxes at 3.0-17.3 MeV (LECP) and at 3.0-4.6 and 344-479 MeV (CRS).
+  - Heliocentric distance: not a clustering feature. The final map uses it only to leave out days below 15 AU in one of its two models.
 
 Raw and processed data are not stored in this repository. See [How to reproduce](#how-to-reproduce).
 
-_TODO: exact dataset name, URL, time span, fill values and known data gaps._
+**Fill values.** Missing measurements are written as a number specific to each column, replaced with NaN in [src/clean.py](src/clean.py):
+
+| Columns | Fill value |
+|---|---|
+| Distance | 999.99 |
+| Proton density | 99.99999 |
+| Proton temperature | 9999999.0 |
+| Speed, flow angles, heliographic latitude and longitude | 9999.9 |
+| Field magnitude and components | 999.999 |
+| Particle fluxes (LECP, CRS) | 999900.0 |
+
+**Coverage and gaps.** Share of the days from 1977 to 2024 with data:
+
+| Instrument | First day | Last day | Days covered | Longest gap |
+|---|---|---|---|---|
+| Plasma | 1977-08-24 | 2018-11-04 | 63% | 126 days (late 1988, late 1992) |
+| Magnetic field | 1977-08-24 | 2024-12-30 | 80% | 196 days (June to December 2004) |
+| Particles (CRS) | 1977-08-25 | 2022-03-31 | 87% | 102 days (July to October 1979) |
+
+Days within 30 days of the Jupiter, Saturn, Uranus and Neptune encounters are flagged, and left out of the clustering.
 
 ## Methodology
 
@@ -173,11 +197,17 @@ source .venv/bin/activate        # On Windows: .venv\Scripts\activate
 pip install --upgrade pip
 pip install -r requirements.txt
 
+# Download the raw files into data/raw/ (about 130 MB)
+python src/download.py
+
+# Clean them into data/processed/voyager2_daily.parquet
+python -m src.clean
+
 # Launch Jupyter
 jupyter notebook
 ```
 
-_TODO: commands to download and process the data (Phase 1 onwards)._
+Run the notebooks in `notebooks/` in order, from `01` to `05c`.
 
 ## Project structure
 
