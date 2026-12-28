@@ -187,8 +187,8 @@ They are days the algorithm put in the wrong region. K-Means does not know the d
 | Heliosheath inside solar wind | 189 | 2003-2007 | Fewer than 6 valid hours of plasma data, so model A cannot label them and model B decides without the speed. Fast protons were already rising before the termination shock, as in the heliosheath. |
 | Interstellar inside heliosheath | 49 | 2008-2018 | Magnetic field about 4 times stronger than usual there. 37 of them fall in the 10 weeks before the heliopause. |
 | Interstellar inside solar wind | 27 | 1985-1993 | Magnetic field about 4 times stronger than usual there, pointing in a similar direction to the interstellar one. |
-| Heliosheath inside solar wind | 8 | September 1977 | Very high particle fluxes just after launch. |
-| Solar wind inside heliosheath | 3 | August 2008 | Faster flow, with its angles reversed. |
+| Heliosheath inside solar wind | 8 | September 1977 | Very high particle fluxes, and hotter plasma, just after launch. |
+| Solar wind inside heliosheath | 3 | August 2008 | Flow angles with the opposite sign to the usual heliosheath ones. |
 
 Some interstellar dots come from the way the two models are combined: in 38 of those 76 days model A had the right label, but B has priority when it says interstellar.
 
