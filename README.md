@@ -8,6 +8,8 @@ Unsupervised identification of heliospheric regions from Voyager 2 magnetic fiel
   <sub>Voyager 1 and Voyager 2 outside the heliosphere. Image: <a href="https://images.nasa.gov/details/PIA22835">PIA22835, NASA/JPL-Caltech</a>.</sub>
 </p>
 
+**Read the article:** [Voyager 2 Crossed Two Invisible Borders. I Asked K-Means to Find Them](https://medium.com/@guerradiego2020/voyager-2-crossed-two-invisible-borders-i-asked-k-means-to-find-them-08ed239e1d45) (Medium). It tells the story behind this project: what I tried, what didn't work and what I learned.
+
 > Status: Phases 0 (project setup), 1 (getting the data), 2 (cleaning), 3 (exploratory data analysis), 4 (features and scaling), 5 (clustering), 5b (scaling check) and 5c (final map) complete. See [Methodology](#methodology) for the full roadmap.
 
 ## Table of contents
