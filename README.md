@@ -54,11 +54,17 @@ Moving outward from the Sun, Voyager 2 passed through three physically distinct 
 - **Source:** NASA Space Physics Data Facility (SPDF), COHOWeb, Voyager 2 hourly merged magnetic field, plasma and particle data.
 - **Files:** `vy2_1977.asc` to `vy2_2024.asc`, with the column description in `vy2mgd.txt`, from <https://spdf.gsfc.nasa.gov/pub/data/voyager/voyager2/merged> (about 130 MB).
 - **Resolution:** 1 hour in the raw files, resampled to 1 day. A day needs at least 6 valid hours for an instrument group, otherwise it is left empty.
-- **Variables used:**
-  - Plasma: bulk speed, flow angles, proton density and proton temperature.
-  - Magnetic field: magnitude, tangential and normal components, and relative fluctuation.
-  - Particles: proton fluxes at 3.0-17.3 MeV (LECP) and at 3.0-4.6 and 344-479 MeV (CRS).
-  - Heliocentric distance: not a clustering feature. The final map uses it only to leave out days below 15 AU in one of its two models.
+- **Variables in the final models** (A finds the termination shock, B all three regions):
+
+| Variable | Model A | Model B |
+|---|:-:|:-:|
+| Plasma speed, two flow angles, proton temperature (log10) | yes | |
+| Magnetic field strength (log10) | yes | yes |
+| Magnetic field direction (tangential and normal components divided by the strength) | | yes |
+| Proton fluxes at 3.0-17.3 MeV (LECP), 3.0-4.6 MeV and 344-479 MeV (CRS), all log10 | yes | yes |
+
+- **Tested but not in the final models:** proton density and relative field fluctuation.
+- **Never a feature:** heliocentric distance. It is used only to leave out days below 15 AU in model B.
 
 Raw and processed data are not stored in this repository. See [How to reproduce](#how-to-reproduce).
 
@@ -80,6 +86,17 @@ Raw and processed data are not stored in this repository. See [How to reproduce]
 | Plasma | 1977-08-24 | 2018-11-04 | 63% | 126 days (late 1988, late 1992) |
 | Magnetic field | 1977-08-24 | 2024-12-30 | 80% | 196 days (June to December 2004) |
 | Particles (CRS) | 1977-08-25 | 2022-03-31 | 87% | 102 days (July to October 1979) |
+
+**No missing value reaches the algorithms.** Nothing is filled in or estimated: a day is used only if every variable of that model is present, and dropped otherwise.
+
+| Days | Model A | Model B |
+|---|---|---|
+| In the model's period | 15,283 | 16,526 |
+| After removing planet encounters | 15,039 | 16,282 |
+| After removing days below 15 AU | not applied | 13,232 |
+| **Used, with every variable present** | **9,087** | **10,150** |
+
+A day dropped by one model can still get its label from the other. If neither can label it, it is grey in the map.
 
 Days within 30 days of the Jupiter, Saturn, Uranus and Neptune encounters are flagged, and left out of the clustering.
 
@@ -144,7 +161,9 @@ The models are in `src/clustering.py`, and the comparison and its conclusions in
 
 **Yes, mostly: the final models find all three regions, but I needed the crossing dates to decide how to set them up.**
 
-The map combines two K-Means models ([notebooks/05c_final_map.ipynb](notebooks/05c_final_map.ipynb)): one with plasma measurements, for the termination shock, and one with magnetic field and particles, which also reaches interstellar space.
+I compared three algorithms (K-Means, GMM and DBSCAN) on the same data. **The final map uses only K-Means**; the results of the three are not mixed. What it combines is two K-Means models trained on different variables ([notebooks/05c_final_map.ipynb](notebooks/05c_final_map.ipynb)): one with plasma measurements, for the termination shock, and one with magnetic field and particles, which also reaches interstellar space. For each day: if B says interstellar, that is the label; otherwise A's label is used, or B's if A has none.
+
+The margin was small in the final three-region setup (ARI 0.822 for K-Means, 0.804 for GMM). I kept K-Means because it gave the same answer with every random seed.
 
 ![What the algorithm found, without labels](reports/figures/results_unsupervised_map.png)
 
@@ -156,9 +175,22 @@ The map combines two K-Means models ([notebooks/05c_final_map.ipynb](notebooks/0
 
 - **97.6% of labelled days are correct**, with an Adjusted Rand Index (ARI) of 0.925 (1 is perfect).
 - **Share of each region found:** solar wind 97.1%, heliosheath 98.3%, interstellar 100%.
-- **Main error:** 189 solar wind days from 2003-2007, before the termination shock, are called heliosheath. These days have no plasma data, and particles were already rising.
-- **Other errors:** 49 heliosheath days are called interstellar (37 of them just before the heliopause), and 27 early solar wind days too.
+- **Errors:** 276 days, explained [below](#why-are-there-dots-of-one-colour-inside-another).
 - **Not covered:** a third of the calendar has no label (data gaps, planet flybys, the inner heliosphere without plasma data, and everything after March 2022).
+
+#### Why are there dots of one colour inside another?
+
+They are days the algorithm put in the wrong region. K-Means does not know the date: it judges each day alone, by its measurements, so it cannot see that all the neighbouring days belong to another region. In the plots, the height of a dot is a 27-day average but its colour comes from that single day, so an unusual day can sit on a normal-looking curve.
+
+| Dots | Days | When | Why |
+|---|---|---|---|
+| Heliosheath inside solar wind | 189 | 2003-2007 | Fewer than 6 valid hours of plasma data, so model A cannot label them and model B decides without the speed. Fast protons were already rising before the termination shock, as in the heliosheath. |
+| Interstellar inside heliosheath | 49 | 2008-2018 | Magnetic field about 4 times stronger than usual there. 37 of them fall in the 10 weeks before the heliopause. |
+| Interstellar inside solar wind | 27 | 1985-1993 | Magnetic field about 4 times stronger than usual there, pointing in a similar direction to the interstellar one. |
+| Heliosheath inside solar wind | 8 | September 1977 | Very high particle fluxes just after launch. |
+| Solar wind inside heliosheath | 3 | August 2008 | Faster flow, with its angles reversed. |
+
+Some interstellar dots come from the way the two models are combined: in 38 of those 76 days model A had the right label, but B has priority when it says interstellar.
 
 ![How the results improved](reports/figures/results_experiment_journey.png)
 
@@ -179,7 +211,7 @@ The map combines two K-Means models ([notebooks/05c_final_map.ipynb](notebooks/0
 These are possible follow-ups, outside the goal of this project.
 
 - **Linear regression as a physical check (nice to have):** fit log10 density and log10 field strength against log10 distance in the solar wind, and compare the slopes with theory (about -2 for density, about -1 for the field). It would quantify why density acted as a distance proxy in the clustering.
-- **Error analysis of misassigned days:** take the days the clustering put in the wrong region (mostly solar wind days from 2003-2007, before the termination shock, labelled heliosheath; then heliosheath and early solar wind days labelled interstellar), and check how a model would have predicted them, e.g. whether their values follow the trend of their true region or of the region they were assigned to, to tell model errors from genuine transition days.
+- **Error analysis of misassigned days:** the [table of errors](#why-are-there-dots-of-one-colour-inside-another) is a first look. The next step is to check how a model would have predicted them, e.g. whether their values follow the trend of their true region or of the region they were assigned to, to tell model errors from genuine transition days.
 
 ## How to reproduce
 
